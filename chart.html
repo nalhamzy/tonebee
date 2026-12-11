@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morse Code Chart: every letter, number and sign, with sound | Tonebee</title>
+<meta name="description" content="The full international Morse code chart: A to Z, 0 to 9 and punctuation. Tap any character to hear it at real speed.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="./">Tonebee</a><a href="translator.html">Translator</a><a href="chart.html" aria-current="page">Morse code chart</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></nav>
+<h1>Morse code chart</h1>
+<p class="lead">The international Morse code alphabet: every letter, number and common sign. Tap Play to hear one at real speed.</p>
+<div class="row"><span class="lamp" id="lamp" role="img" aria-label="Light that flashes with each tone"></span><span class="mute">Plays at 20 WPM, 650 Hz.</span></div>
+<h2>Letters</h2><div class="grid" id="letters"></div>
+<h2>Numbers</h2><div class="grid" id="numbers"></div>
+<h2>Punctuation</h2><div class="grid" id="signs"></div>
+<h2>Learn it by ear, not by chart</h2>
+<p>A chart is handy for looking things up, but people who learn Morse by reading dots and dashes usually get stuck at slow speeds. Learn each character as one sound instead: the Koch method starts with two characters at full speed and adds one each time you can copy 90% of them. That is how <a href="./">Tonebee</a> teaches. Or type a message in the <a href="translator.html">Morse code translator</a>.</p>
+<script src="morse.js"></script>
+<script>
+const groups = {letters: /[A-Z]/, numbers: /[0-9]/, signs: /[^A-Z0-9]/};
+for (const [id, re] of Object.entries(groups)) {
+  const rows = Object.entries(MORSE).filter(([k]) => re.test(k));
+  const half = Math.ceil(rows.length / 2);
+  for (const part of [rows.slice(0, half), rows.slice(half)]) {
+    const t = document.createElement('table');
+    t.innerHTML = part.map(([k, v]) => `<tr><td class="ch">${k.replace('&','&amp;').replace('"','&quot;')}</td><td class="code">${pretty(v)}</td><td><button data-c="${v}" aria-label="Play ${k}">Play</button></td></tr>`).join('');
+    document.getElementById(id).appendChild(t);
+  }
+}
+let osc = null;
+document.addEventListener('click', e => {
+  const c = e.target.dataset && e.target.dataset.c;
+  if (!c) return;
+  if (osc) try { osc.stop(); } catch (_) {}
+  osc = play(c, {wpm: 20, eff: 20, lamp: document.getElementById('lamp')});
+});
+</script>
+</main>
+</body>
+</html>

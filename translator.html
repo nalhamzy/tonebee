@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morse Code Translator with sound | Tonebee</title>
+<meta name="description" content="Free Morse code translator: type text to get Morse, or dots and dashes to get text. Play it as sound or a flashing light, at any speed.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="./">Tonebee</a><a href="translator.html" aria-current="page">Translator</a><a href="chart.html">Morse code chart</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></nav>
+<h1>Morse code translator</h1>
+<p class="lead">Type text to get Morse code, or type dots and dashes to get text. Then play it as sound and light.</p>
+
+<label for="text">Text</label>
+<textarea id="text" spellcheck="false" autocomplete="off">SOS</textarea>
+<label for="code">Morse code <span class="mute">(letters split by a space, words by /)</span></label>
+<textarea id="code" spellcheck="false" autocomplete="off"></textarea>
+
+<div class="row">
+<button class="primary" id="play">Play</button>
+<button id="stop">Stop</button>
+<button id="copy">Copy Morse</button>
+<span class="lamp" id="lamp" role="img" aria-label="Light that flashes with each tone"></span>
+</div>
+<div class="row">
+<label for="wpm" style="margin:0">Letter speed <output id="wpmv">20</output> WPM</label>
+<input type="range" id="wpm" min="5" max="40" value="20">
+<label for="eff" style="margin:0">Overall pace <output id="effv">12</output> WPM</label>
+<input type="range" id="eff" min="5" max="40" value="12">
+</div>
+
+<h2>How it works</h2>
+<p>Each letter is a pattern of short tones (dits, ·) and long tones (dahs, −). A dah is three dits long. The gap inside a letter is one dit, between letters three dits, and between words seven. Speed is measured in words per minute (WPM) using the word PARIS.</p>
+<p>When the overall pace is slower than the letter speed, the letters keep their full-speed sound and only the gaps get longer. This is called Farnsworth timing, and it is the best way to learn: you hear each letter as one sound, not as dots to count.</p>
+<p>Want to learn to hear it without the screen? <a href="./">Tonebee</a> teaches all 40 characters by ear. See also the <a href="chart.html">Morse code chart</a>.</p>
+<script src="morse.js"></script>
+<script>
+const text = document.getElementById('text'), code = document.getElementById('code');
+const wpm = document.getElementById('wpm'), eff = document.getElementById('eff');
+let osc = null;
+const sync = (from) => { if (from === 'text') code.value = pretty(encode(text.value)); else text.value = decode(code.value); };
+text.addEventListener('input', () => sync('text'));
+code.addEventListener('input', () => sync('code'));
+const speeds = () => { if (+eff.value > +wpm.value) eff.value = wpm.value; wpmv.value = wpm.value; effv.value = eff.value; };
+wpm.addEventListener('input', speeds); eff.addEventListener('input', speeds);
+document.getElementById('play').onclick = () => {
+  if (osc) try { osc.stop(); } catch (e) {}
+  const c = encode(decode(code.value));
+  if (c) osc = play(c, {wpm: +wpm.value, eff: +eff.value, lamp: document.getElementById('lamp')});
+};
+document.getElementById('stop').onclick = () => { if (osc) try { osc.stop(); } catch (e) {} };
+document.getElementById('copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(code.value);
+sync('text');
+</script>
+</main>
+</body>
+</html>
